@@ -1,0 +1,13 @@
+subgraphs:
+  product:
+    routing_url: http://localhost:4001/graphql
+    schema:
+      file: ./product.graphql   # ← points AT the schema you already wrote
+  user:
+    routing_url: http://localhost:4002/graphql
+    schema:
+      file: ./user.graphql
+  review:
+    routing_url: http://localhost:4003/graphql
+    schema:
+      file: ./review.graphql

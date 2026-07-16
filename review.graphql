@@ -1,0 +1,57 @@
+extend schema
+  @link(url: "https://specs.apollo.dev/federation/v2.3", import: ["@key", "@external"])
+
+"""
+Review microservice - owns review data, and extends
+Product and User from their respective subgraphs
+"""
+type Review @key(fields: "id") {
+  id: ID!
+  rating: Int!
+  comment: String
+  createdAt: String!
+  product: Product!
+  author: User!
+}
+
+# Extend the Product entity owned by the product subgraph.
+# "id" is marked @external because it's resolved by the product subgraph;
+# this subgraph only contributes the "reviews" and "averageRating" fields.
+extend type Product @key(fields: "id") {
+  id: ID! @external
+  reviews: [Review!]!
+  averageRating: Float
+  reviewCount: Int!
+}
+
+# Extend the User entity owned by the user subgraph, adding
+# the reviews that user has authored.
+extend type User @key(fields: "id") {
+  id: ID! @external
+  reviews: [Review!]!
+}
+
+type Query {
+  review(id: ID!): Review
+  reviews(limit: Int = 20, offset: Int = 0): [Review!]!
+  reviewsForProduct(productId: ID!): [Review!]!
+  reviewsByUser(userId: ID!): [Review!]!
+}
+
+type Mutation {
+  addReview(input: AddReviewInput!): Review!
+  updateReview(id: ID!, input: UpdateReviewInput!): Review!
+  deleteReview(id: ID!): Boolean!
+}
+
+input AddReviewInput {
+  productId: ID!
+  userId: ID!
+  rating: Int!
+  comment: String
+}
+
+input UpdateReviewInput {
+  rating: Int
+  comment: String
+}
